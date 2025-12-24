@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>별자리 지도 테스트</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        #info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="info">
+        <div>별 로딩 상태: <span id="status">대기 중...</span></div>
+        <div>별 개수: <span id="count">0</span></div>
+        <div>콘솔(F12)을 열어 오류를 확인하세요</div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // 간단한 테스트
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x000510);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 5000);
+        camera.position.set(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // 테스트용 큰 별 몇 개 추가
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array([
+            500, 0, 0,
+            -500, 0, 0,
+            0, 500, 0,
+            0, -500, 0,
+            0, 0, 500,
+            0, 0, -500
+        ]);
+        const colors = new Float32Array([
+            1, 0, 0,  // 빨강
+            0, 1, 0,  // 초록
+            0, 0, 1,  // 파랑
+            1, 1, 0,  // 노랑
+            1, 0, 1,  // 마젠타
+            0, 1, 1   // 청록
+        ]);
+        const sizes = new Float32Array([30, 30, 30, 30, 30, 30]);
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+        const material = new THREE.PointsMaterial({
+            size: 30,
+            vertexColors: true,
+            sizeAttenuation: false
+        });
+
+        const testStars = new THREE.Points(geometry, material);
+        scene.add(testStars);
+
+        document.getElementById('status').textContent = '테스트 별 6개 추가됨';
+        document.getElementById('count').textContent = '6';
+
+        let rotation = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            rotation += 0.01;
+            camera.rotation.y = Math.sin(rotation) * 0.5;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        console.log('테스트 페이지 실행 중');
+        console.log('6개의 큰 색깔 별이 카메라 주변에 보여야 합니다');
+    </script>
+</body>
+
+</html>

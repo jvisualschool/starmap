@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>별자리 지도 - STARMAP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <!-- 메인 캔버스 컨테이너 -->
+  <div id="canvas-container"></div>
+
+  <!-- 헤더 -->
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <span class="logo-icon"><i data-lucide="sparkles"></i></span>
+        <span class="logo-text">STARMAP</span>
+      </div>
+      <div class="tagline">
+        실시간 별자리 지도
+        <button class="splash-trigger" id="splash-trigger" aria-label="프로젝트 정보">
+          <i data-lucide="star"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 스플래시 모달 -->
+  <div class="splash-modal" id="splash-modal">
+    <div class="splash-content">
+      <button class="splash-close" id="splash-close" aria-label="닫기">
+        <i data-lucide="x"></i>
+      </button>
+
+      <img src="splash.jpg" alt="STARMAP Project" class="splash-image">
+
+      <div class="splash-overlay">
+        <div class="splash-info">
+          <h2 class="splash-title">STARMAP</h2>
+          <p class="splash-subtitle">실시간 별자리 지도</p>
+          <div class="splash-meta">
+            <span class="splash-tech-inline">Three.js · JavaScript · WebGL · GLSL</span>
+            <span class="splash-divider">|</span>
+            <span class="splash-author">Made with ✨ by <a href="https://jvibeschool.com" target="_blank"
+                rel="noopener noreferrer" class="author-link">Jinho Jung</a></span>
+            <span class="splash-divider">|</span>
+            <span class="splash-date">2026.1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 정보 패널 -->
+  <div class="info-panel">
+    <div class="panel-section">
+      <div class="section-title">
+        <span class="icon"><i data-lucide="map-pin"></i></span>
+        위치 정보
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">위도</div>
+          <div class="info-value" id="latitude">--</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">경도</div>
+          <div class="info-value" id="longitude">--</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="section-title">
+        <span class="icon"><i data-lucide="clock"></i></span>
+        시간 정보
+      </div>
+      <div class="info-item full-width">
+        <div class="info-label">현재 시간</div>
+        <div class="info-value time-display" id="current-time">--</div>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="section-title">
+        <span class="icon"><i data-lucide="star"></i></span>
+        별 정보
+      </div>
+      <div class="info-item full-width">
+        <div class="info-label">표시 중인 별</div>
+        <div class="info-value" id="star-count">--</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 컨트롤 패널 -->
+  <div class="control-panel">
+    <div class="panel-section">
+      <div class="section-title">
+        <span class="icon"><i data-lucide="timer"></i></span>
+        시간 제어
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">
+          애니메이션 속도
+          <span class="speed-badge" id="speed-value">1x</span>
+        </label>
+        <div class="slider-container">
+          <input type="range" id="time-speed" class="slider" min="0" max="4" value="0" step="1">
+          <div class="slider-marks">
+            <span>1x</span>
+            <span>10x</span>
+            <span>100x</span>
+            <span>1k</span>
+            <span>10k</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button class="btn btn-primary" id="play-pause">
+          <i data-lucide="pause"></i>
+          <span>일시정지</span>
+        </button>
+        <button class="btn btn-secondary" id="reset-time">
+          <i data-lucide="rotate-ccw"></i>
+          <span>현재 시간</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="section-title">
+        <span class="icon"><i data-lucide="monitor"></i></span>
+        화면 제어
+      </div>
+
+      <div class="button-group three-cols">
+        <button class="btn btn-secondary" id="zoom-in">
+          <i data-lucide="plus"></i>
+        </button>
+        <button class="btn btn-secondary" id="zoom-out">
+          <i data-lucide="minus"></i>
+        </button>
+        <button class="btn btn-secondary" id="reset-view">
+          <i data-lucide="focus"></i>
+        </button>
+      </div>
+
+      <div class="button-group" style="margin-top: var(--spacing-md);">
+        <button class="btn btn-secondary" id="toggle-grid">
+          <i data-lucide="grid"></i>
+          <span id="grid-status">그리드 숨기기</span>
+        </button>
+      </div>
+    </div>
+
+
+  </div>
+
+  <!-- 툴팁 -->
+  <div id="tooltip" class="tooltip">
+    <div class="tooltip-title"></div>
+    <div class="tooltip-desc"></div>
+  </div>
+
+  <!-- 로딩 인디케이터 -->
+  <div class="loading-overlay" id="loading">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">별자리 데이터 로딩 중...</div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="astronomy.js?v=2"></script>
+  <script src="constellations.js?v=2"></script>
+  <script src="starmap.js?v=2"></script>
+
+  <script>
+    // Lucide 아이콘 초기화
+    lucide.createIcons();
+
+    // 스플래시 모달 제어
+    const splashModal = document.getElementById('splash-modal');
+    const splashTrigger = document.getElementById('splash-trigger');
+    const splashClose = document.getElementById('splash-close');
+
+    // 모달 열기
+    splashTrigger.addEventListener('click', () => {
+      splashModal.classList.add('active');
+      lucide.createIcons(); // 모달 내 아이콘 초기화
+    });
+
+    // 모달 닫기
+    splashClose.addEventListener('click', () => {
+      splashModal.classList.remove('active');
+    });
+
+    // 모달 배경 클릭 시 닫기
+    splashModal.addEventListener('click', (e) => {
+      if (e.target === splashModal) {
+        splashModal.classList.remove('active');
+      }
+    });
+
+    // ESC 키로 모달 닫기
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && splashModal.classList.contains('active')) {
+        splashModal.classList.remove('active');
+      }
+    });
+
+    // 로딩 화면 숨기기
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const loading = document.getElementById('loading');
+        if (loading) {
+          loading.style.opacity = '0';
+          setTimeout(() => {
+            loading.style.display = 'none';
+          }, 500);
+        }
+      }, 1500);
+    });
+  </script>
+</body>
+
+</html>
